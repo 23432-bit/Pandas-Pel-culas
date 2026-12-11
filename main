@@ -1,0 +1,53 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Tun = TunSahur notas xd
+tun = pd.read_csv('peliculas.csv')
+tun_transformado = tun[['titulo', 'genero', 'calificacion']].copy()
+tun_transformado['clasica'] = tun['anio'] < 1995
+def clasificar_tunsahur(calificacion):
+    if calificacion > 8.5:
+        return 'Excelente'
+    elif calificacion >= 7.0:
+        return 'Buena'
+    elif calificacion >= 5.0:
+        return 'Regular'
+    elif calificacion >= 3.0:
+        return 'Mala'
+    else:
+        return 'Pésima'
+
+tun_transformado['tunsahur'] = tun_transformado['calificacion'].apply(clasificar_tunsahur)
+tun_transformado.to_csv('peliculas_procesadas.csv', index=False, encoding='utf-8-sig')
+promedio_genero = tun_transformado.groupby('genero')['calificacion'].mean().sort_values(ascending=False)
+plt.figure(figsize=(10, 6))
+promedio_genero.plot(kind='bar', color='#3498db', edgecolor='black')
+plt.title('Promedio de Calificación por Género', fontsize=14, fontweight='bold')
+plt.xlabel('Género', fontsize=12)
+plt.ylabel('Calificación Promedio', fontsize=12)
+plt.xticks(rotation=45, ha='right')
+plt.ylim(0, 10)
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+
+for i, v in enumerate(promedio_genero):
+    plt.text(i, v + 0.15, f'{v:.2f}', ha='center', va='bottom', fontsize=10)
+
+plt.tight_layout()
+plt.savefig('generosCalificaciones.png', dpi=300)
+plt.close()
+cantidad_genero = tun_transformado['genero'].value_counts()
+plt.figure(figsize=(10, 6))
+cantidad_genero.plot(kind='bar', color='#2ecc71', edgecolor='black')
+plt.title('Cantidad de Películas por Género', fontsize=14, fontweight='bold')
+plt.xlabel('Género', fontsize=12)
+plt.ylabel('Cantidad de Películas', fontsize=12)
+plt.xticks(rotation=45, ha='right')
+plt.ylim(0, cantidad_genero.max() + 5)
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+
+for i, v in enumerate(cantidad_genero):
+    plt.text(i, v + 0.5, str(v), ha='center', va='bottom', fontsize=10)
+
+plt.tight_layout()
+plt.savefig('generosCantidad.png', dpi=300)
+plt.close()
